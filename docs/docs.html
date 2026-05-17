@@ -188,7 +188,7 @@
     <div id="elements-container" style="height: 100%;">
       <elements-api 
         id="docs"
-        apiDescriptionUrl="http://localhost:8000/openapi.json" 
+        apiDescriptionUrl="http://api.pulse.siddharthramnani.me/openapi.json" 
         router="hash" 
         layout="sidebar"
         theme="dark"
@@ -198,7 +198,7 @@
     <div id="fallback">
       <div class="fallback-card">
         <h3 style="color: var(--accent-secondary); margin-bottom: 12px;">Connection Refused</h3>
-        <p style="color: var(--text-secondary); margin-bottom: 24px;">The documentation system is unable to connect to the API server at <code>http://localhost:8000/openapi.json</code>.</p>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">The documentation system is unable to connect to the API server at <code>http://api.pulse.siddharthramnani.me/openapi.json</code>.</p>
         <a href="index.html" class="nav-cta" style="display:inline-block; background: var(--accent-primary); color: var(--bg-primary); padding: 10px 20px; border-radius: 8px; text-decoration: none; font-weight: 600;">Return to Home</a>
       </div>
     </div>
@@ -208,7 +208,7 @@
   <script src="https://unpkg.com/@stoplight/elements/web-components.min.js"></script>
   
   <script>
-    const specUrl = 'http://localhost:8000/openapi.json';
+    const specUrl = 'http://api.pulse.siddharthramnani.me/openapi.json';
     fetch(specUrl)
       .then(response => {
         if (!response.ok) throw new Error('Network response was not ok');

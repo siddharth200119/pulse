@@ -52,11 +52,11 @@ dev:
 
 # ─── Docker ───────────────────────────────────────────────────────────
 
-IMAGE_NAME := "Siddharth200119/pulse"
+IMAGE_NAME := "siddharth200119/pulse"
 
-# Build docker image
+# Build docker image (Multi-platform AMD64 and ARM64)
 docker-build:
-    docker build -t {{IMAGE_NAME}}:latest .
+    docker buildx build --platform linux/amd64,linux/arm64 -t {{IMAGE_NAME}}:latest --push .
 
 # Run docker container
 docker-run:
@@ -65,6 +65,10 @@ docker-run:
 # Push docker image to registry
 docker-push:
     docker push {{IMAGE_NAME}}:latest
+
+# Tag the docker image
+docker-tag tag:
+    docker tag {{IMAGE_NAME}}:latest {{IMAGE_NAME}}:{{tag}}
 
 #Run Tests
 test:
