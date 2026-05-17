@@ -5,21 +5,25 @@ from src.utils import logger
 
 def check_cache(symbol: str, target_dt: datetime, interval: str):
     """Query the PostgreSQL cache for the requested symbol, target datetime, and interval."""
-    with get_db_cursor() as cur:
-        if interval == "1m":
-            cur.execute("""
-                SELECT * FROM stock_price_cache 
-                WHERE symbol = %s AND interval = %s AND timestamp = %s
-            """, (symbol, interval, target_dt))
-            return cur.fetchone()
-        else:
-            # For 1d data, we match the local Eastern Time date.
-            cur.execute("""
-                SELECT * FROM stock_price_cache 
-                WHERE symbol = %s AND interval = %s 
-                AND DATE(timestamp AT TIME ZONE 'America/New_York') = %s
-            """, (symbol, interval, target_dt.date()))
-            return cur.fetchone()
+    try:
+        with get_db_cursor() as cur:
+            if interval == "1m":
+                cur.execute("""
+                    SELECT * FROM stock_price_cache 
+                    WHERE symbol = %s AND interval = %s AND timestamp = %s
+                """, (symbol, interval, target_dt))
+                return cur.fetchone()
+            else:
+                # For 1d data, we match the local Eastern Time date.
+                cur.execute("""
+                    SELECT * FROM stock_price_cache 
+                    WHERE symbol = %s AND interval = %s 
+                    AND DATE(timestamp AT TIME ZONE 'America/New_York') = %s
+                """, (symbol, interval, target_dt.date()))
+                return cur.fetchone()
+    except Exception as e:
+        logger.warning(f"Failed to check cache (DB might be down): {str(e)}")
+        return None
 
 def add_cache(symbol: str, interval: str, df: pd.DataFrame):
     """Store the fetched pandas DataFrame in the Cache."""
