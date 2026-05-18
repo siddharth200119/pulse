@@ -6,16 +6,22 @@ from datetime import datetime, timezone
 from src.models.financial import FinancialDataResponse
 
 async def get_stock(
-    symbol: str = Query(..., description="e.g. AAPL, TSLA"),
-    datetime_str: str = Query(..., alias="datetime", description="Format: YYYY-MM-DD HH:MM:SS (UTC), must be within last 7 days")
+    symbol: str = Query(..., description="e.g. AAPL, RELIANCE.NS"),
+    datetime_str: str = Query(..., alias="datetime", description="Format: YYYY-MM-DD HH:MM:SS (e.g. 2026-05-13 14:37:00). If no offset, exchange local time is assumed.")
 ):
     """
     Get stock data for a given symbol and datetime.
+    Supports ISO 8601 strings. If no timezone is provided, it will be localized 
+    based on the stock's exchange timezone.
     """
     try:
-        dt = datetime.strptime(datetime_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+        # datetime.fromisoformat handles space as separator and timezone offsets
+        dt = datetime.fromisoformat(datetime_str)
     except ValueError:
-        return APIOutput.failure(status_code=400, message="Invalid datetime format. Must be YYYY-MM-DD HH:MM:SS")
+        return APIOutput.failure(
+            status_code=400, 
+            message="Invalid datetime format. Use YYYY-MM-DD HH:MM:SS or ISO 8601 with offset."
+        )
         
     try:
         data = await get_stock_data(symbol=symbol, target_dt=dt, interval="1m")
